@@ -1,0 +1,608 @@
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    color: #333;
+    background: #fff;
+    padding: 14px 16px;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+
+  /* ── Swatches ── */
+  .swatches {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+    min-height: 48px;
+    margin-bottom: 10px;
+  }
+
+  .swatch-item {
+    flex: 1;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .swatch {
+    height: 32px;
+    border-radius: 5px;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: box-shadow 0.15s;
+  }
+
+  .swatch-item.base .swatch {
+    box-shadow: 0 0 0 2px #0d99ff;
+  }
+
+  .swatch-label {
+    font-size: 8px;
+    color: #999;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Layout ── */
+  .layout {
+    display: flex;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .panel-left {
+    width: 264px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .panel-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* ── Form fields ── */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .field label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  input[type="text"], select {
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: inherit;
+    background: #fafafa;
+    color: #333;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: #0d99ff;
+    background: #fff;
+  }
+
+  .checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .checkbox-field input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #0d99ff;
+    cursor: pointer;
+  }
+
+  .checkbox-field label {
+    font-size: 12px;
+    color: #555;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* ── Buttons ── */
+  button {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.12s, transform 0.08s;
+    outline: none;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .btn-generate {
+    background: #0d99ff;
+    color: #fff;
+    height: 34px;
+    width: 100%;
+    margin-top: 2px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  .btn-generate:hover { background: #0b87e3; }
+
+  .btn-sm {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 5px;
+  }
+
+  .btn-copy {
+    background: #eee;
+    color: #444;
+  }
+
+  .btn-copy:hover { background: #e0e0e0; }
+
+  .btn-apply {
+    background: #18a957;
+    color: #fff;
+    padding: 7px 18px;
+  }
+
+  .btn-apply:hover { background: #15944c; }
+
+  .btn-close {
+    background: #eee;
+    color: #444;
+    padding: 7px 18px;
+  }
+
+  .btn-close:hover { background: #e0e0e0; }
+
+  /* ── Messages ── */
+  .msg-area {
+    margin-top: auto;
+    min-height: 38px;
+    padding-top: 4px;
+  }
+
+  .error {
+    color: #e53e3e;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .success {
+    color: #18a957;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .warning-text {
+    color: #c27803;
+    font-size: 10px;
+    line-height: 1.35;
+    max-height: 36px;
+    overflow-y: auto;
+  }
+
+  /* ── Textareas ── */
+  .textarea-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .textarea-header label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .textarea-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+  }
+
+  textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 60px;
+    font-family: 'SF Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+    font-size: 10.5px;
+    line-height: 1.5;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    padding: 7px 10px;
+    resize: none;
+    background: #fafafa;
+    color: #333;
+    outline: none;
+  }
+
+  textarea:focus { border-color: #0d99ff; }
+
+  /* ── Actions row ── */
+  .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    padding-top: 6px;
+  }
+</style>
+
+<h1>OKLCH Palette Generator</h1>
+
+<div class="swatches" id="swatches"></div>
+
+<div class="layout">
+  <!-- Left panel: inputs -->
+  <div class="panel-left">
+    <div class="field">
+      <label>Name / Prefix</label>
+      <input type="text" id="inputName" value="slate" placeholder="e.g. slate, brand, blue" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label>Base OKLCH Color</label>
+      <input type="text" id="inputOklch" value="oklch(0.645 0.018 256.0)" placeholder="oklch(L C H) or oklch(L% C H)" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label>Mode</label>
+      <select id="inputMode">
+        <option value="slate">Slate (very low chroma)</option>
+        <option value="brand">Brand (full chroma)</option>
+      </select>
+    </div>
+
+    <div class="checkbox-field">
+      <input type="checkbox" id="inputCreateStyles" checked>
+      <label for="inputCreateStyles">Create paint styles</label>
+    </div>
+
+    <button class="btn-generate" id="btnGenerate">Generate Palette</button>
+
+    <div class="msg-area">
+      <div id="msgError" class="error"></div>
+      <div id="msgStatus" class="success"></div>
+      <div id="msgWarnings" class="warning-text"></div>
+    </div>
+  </div>
+
+  <!-- Right panel: outputs -->
+  <div class="panel-right">
+    <div class="textarea-wrap">
+      <div class="textarea-header">
+        <label>OKLCH Values</label>
+        <button class="btn-copy btn-sm" id="btnCopyOklch">Copy OKLCH</button>
+      </div>
+      <textarea id="outputOklch" readonly placeholder="Generate a palette to see values here..."></textarea>
+    </div>
+
+    <div class="textarea-wrap">
+      <div class="textarea-header">
+        <label>JSON</label>
+        <button class="btn-copy btn-sm" id="btnCopyJson">Copy JSON</button>
+      </div>
+      <textarea id="outputJson" readonly placeholder="Generate a palette to see JSON here..."></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn-apply" id="btnApply">Apply to Figma</button>
+      <button class="btn-close" id="btnClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ================================================================
+     CONSTANTS
+     ================================================================ */
+
+  var STEPS = [
+    { step: '025', L: 99 },
+    { step: '050', L: 97 },
+    { step: '100', L: 94 },
+    { step: '150', L: 91 },
+    { step: '200', L: 87 },
+    { step: '300', L: 79 },
+    { step: '400', L: 69 },
+    { step: '500', L: 60 },
+    { step: '600', L: 49 },
+    { step: '700', L: 37 },
+    { step: '800', L: 25 },
+    { step: '850', L: 17 },
+    { step: '900', L: 10 }
+  ];
+
+  var CHROMA_MULT = {
+    brand: {
+      '025': 0.10, '050': 0.15, '100': 0.25, '150': 0.35, '200': 0.50,
+      '300': 0.70, '400': 0.87, '500': 1.00, '600': 1.06, '700': 1.10,
+      '800': 1.04, '850': 0.92, '900': 0.75
+    },
+    slate: {
+      '025': 0.05, '050': 0.08, '100': 0.15, '150': 0.25, '200': 0.40,
+      '300': 0.60, '400': 0.82, '500': 1.00, '600': 1.04, '700': 1.06,
+      '800': 0.98, '850': 0.85, '900': 0.65
+    }
+  };
+
+  var SLATE_MAX_CHROMA = 0.020;
+
+  /* ================================================================
+     DOM REFS
+     ================================================================ */
+
+  var elName         = document.getElementById('inputName');
+  var elOklch        = document.getElementById('inputOklch');
+  var elMode         = document.getElementById('inputMode');
+  var elCreateStyles = document.getElementById('inputCreateStyles');
+  var elBtnGenerate  = document.getElementById('btnGenerate');
+  var elBtnCopyOklch = document.getElementById('btnCopyOklch');
+  var elBtnCopyJson  = document.getElementById('btnCopyJson');
+  var elBtnApply     = document.getElementById('btnApply');
+  var elBtnClose     = document.getElementById('btnClose');
+  var elOutputOklch  = document.getElementById('outputOklch');
+  var elOutputJson   = document.getElementById('outputJson');
+  var elError        = document.getElementById('msgError');
+  var elStatus       = document.getElementById('msgStatus');
+  var elWarnings     = document.getElementById('msgWarnings');
+  var elSwatches     = document.getElementById('swatches');
+
+  var currentPalette = null;
+
+  /* ================================================================
+     HELPERS
+     ================================================================ */
+
+  function clearMessages() {
+    elError.textContent = '';
+    elStatus.textContent = '';
+    elWarnings.textContent = '';
+  }
+
+  function showError(msg)   { clearMessages(); elError.textContent = msg; }
+  function showStatus(msg)  { clearMessages(); elStatus.textContent = msg; }
+
+  function copyText(text, label) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showStatus(label + ' copied to clipboard!');
+    } catch (_e) {
+      showError('Copy failed. Please select the text and copy manually.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* ================================================================
+     OKLCH PARSER
+     ================================================================ */
+
+  function parseOklch(raw) {
+    var trimmed = raw.trim();
+    var re = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/i;
+    var m = trimmed.match(re);
+    if (!m) return null;
+
+    var L = parseFloat(m[1]);
+    var hasPercent = m[2] === '%';
+    var C = parseFloat(m[3]);
+    var H = parseFloat(m[4]);
+
+    if (isNaN(L) || isNaN(C) || isNaN(H)) return null;
+
+    if (hasPercent) {
+      L = L / 100;
+    } else if (L > 1) {
+      L = L / 100;
+    }
+
+    if (L < 0 || L > 1) return null;
+    if (C < 0) return null;
+    if (H < 0) return null;
+
+    H = H % 360;
+
+    return { L: L, C: C, H: H };
+  }
+
+  /* ================================================================
+     PALETTE GENERATION
+     ================================================================ */
+
+  function generatePalette(name, baseColor, mode) {
+    var H = Math.round(baseColor.H * 10) / 10;
+    var baseC = baseColor.C;
+
+    if (mode === 'slate') {
+      baseC = Math.min(baseC, SLATE_MAX_CHROMA);
+    }
+
+    var mults = CHROMA_MULT[mode] || CHROMA_MULT.brand;
+
+    return STEPS.map(function (s) {
+      var C = Math.round(baseC * mults[s.step] * 1000) / 1000;
+      var oklchStr = 'oklch(' + s.L + '% ' + C.toFixed(3) + ' ' + H.toFixed(1) + ')';
+
+      return {
+        step: s.step,
+        displayName: name + '-' + s.step,
+        styleName: name + '/' + s.step,
+        L: s.L,
+        C: C,
+        H: H,
+        oklch: oklchStr
+      };
+    });
+  }
+
+  /* ================================================================
+     SWATCH RENDERING
+     ================================================================ */
+
+  function renderSwatches(palette) {
+    elSwatches.innerHTML = '';
+    if (!palette) return;
+
+    palette.forEach(function (entry) {
+      var item = document.createElement('div');
+      item.className = 'swatch-item' + (entry.step === '500' ? ' base' : '');
+
+      var swatch = document.createElement('div');
+      swatch.className = 'swatch';
+      swatch.style.backgroundColor = entry.oklch;
+
+      var label = document.createElement('div');
+      label.className = 'swatch-label';
+      label.textContent = entry.step;
+
+      item.appendChild(swatch);
+      item.appendChild(label);
+      elSwatches.appendChild(item);
+    });
+  }
+
+  /* ================================================================
+     EVENT HANDLERS
+     ================================================================ */
+
+  elBtnGenerate.addEventListener('click', function () {
+    clearMessages();
+
+    var name = elName.value.trim();
+    if (!name) {
+      showError('Enter a name or prefix (e.g. "slate", "brand").');
+      return;
+    }
+
+    if (/[\/\\]/.test(name)) {
+      showError('Name cannot contain "/" or "\\" characters.');
+      return;
+    }
+
+    var base = parseOklch(elOklch.value);
+    if (!base) {
+      showError('Invalid OKLCH. Use: oklch(0.645 0.018 256.0) or oklch(64.5% 0.018 256.0)');
+      return;
+    }
+
+    var mode = elMode.value;
+    currentPalette = generatePalette(name, base, mode);
+
+    var oklchLines = currentPalette.map(function (e) {
+      return e.displayName + ': ' + e.oklch;
+    }).join('\n');
+    elOutputOklch.value = oklchLines;
+
+    var jsonObj = {};
+    currentPalette.forEach(function (e) {
+      jsonObj[e.displayName] = e.oklch;
+    });
+    elOutputJson.value = JSON.stringify(jsonObj, null, 2);
+
+    renderSwatches(currentPalette);
+    showStatus('Palette generated \u2014 ' + currentPalette.length + ' colors.');
+  });
+
+  elBtnCopyOklch.addEventListener('click', function () {
+    if (!elOutputOklch.value) { showError('Generate a palette first.'); return; }
+    copyText(elOutputOklch.value, 'OKLCH values');
+  });
+
+  elBtnCopyJson.addEventListener('click', function () {
+    if (!elOutputJson.value) { showError('Generate a palette first.'); return; }
+    copyText(elOutputJson.value, 'JSON');
+  });
+
+  elBtnApply.addEventListener('click', function () {
+    clearMessages();
+    if (!currentPalette) {
+      showError('Generate a palette first.');
+      return;
+    }
+    if (!elCreateStyles.checked) {
+      showError('Enable "Create paint styles" to apply styles in Figma.');
+      return;
+    }
+
+    var styles = currentPalette.map(function (e) {
+      return {
+        name: e.styleName,
+        L: e.L / 100,
+        C: e.C,
+        H: e.H
+      };
+    });
+
+    parent.postMessage({ pluginMessage: { type: 'apply-styles', styles: styles } }, '*');
+    showStatus('Applying styles\u2026');
+  });
+
+  elBtnClose.addEventListener('click', function () {
+    parent.postMessage({ pluginMessage: { type: 'close' } }, '*');
+  });
+
+  /* ================================================================
+     MESSAGES FROM FIGMA
+     ================================================================ */
+
+  window.addEventListener('message', function (event) {
+    var msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+
+    if (msg.type === 'styles-result') {
+      if (msg.success) {
+        showStatus(msg.count + ' paint style(s) created / updated successfully.');
+      }
+      if (msg.warnings && msg.warnings.length > 0) {
+        elWarnings.textContent = '\u26A0 ' + msg.warnings.join(' \u2022 ');
+      }
+    }
+  });
+})();
+</script>
